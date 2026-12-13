@@ -1,0 +1,71 @@
+`timescale 1ns/1ps
+
+module tb;
+    reg a1, b1, cin1;
+    wire sum1, cout1;
+
+    reg [3:0] a4, b4;
+    reg cin4;
+    wire [3:0] sum4;
+    wire cout4;
+
+    reg [1:0] expected1;
+    reg [4:0] expected4;
+    integer i;
+    integer errors;
+
+    full_adder dut1 (
+        .a(a1), .b(b1), .cin(cin1), .sum(sum1), .cout(cout1)
+    );
+
+    ripple_carry_adder_4bit dut4 (
+        .a(a4), .b(b4), .cin(cin4), .sum(sum4), .cout(cout4)
+    );
+
+    initial begin
+        $dumpfile("dump.vcd");
+        $dumpvars(0, tb);
+
+        errors = 0;
+        {a4, b4, cin4} = 9'b0;
+
+        // Check all 8 combinations of a1, b1, and cin1.
+        for (i = 0; i < 8; i = i + 1) begin
+            {a1, b1, cin1} = i[2:0];
+            expected1 = {1'b0, a1} + {1'b0, b1} + {1'b0, cin1};
+            #10;
+            if ({cout1, sum1} !== expected1) begin
+                errors = errors + 1;
+                $display("FAIL 1-bit: inputs=%b actual=%b expected=%b",
+                         {a1, b1, cin1}, {cout1, sum1}, expected1);
+            end
+        end
+
+        // Check all 512 combinations of a4, b4, and cin4.
+        for (i = 0; i < 512; i = i + 1) begin
+            {a4, b4, cin4} = i[8:0];
+            expected4 = {1'b0, a4} + {1'b0, b4} + {4'b0, cin4};
+            #10;
+            if ({cout4, sum4} !== expected4) begin
+                errors = errors + 1;
+                $display("FAIL 4-bit: inputs=%b actual=%b expected=%b",
+                         {a4, b4, cin4}, {cout4, sum4}, expected4);
+            end
+        end
+
+        // Hold a carry-propagation example for the waveform screenshot.
+        a4 = 4'b1111;
+        b4 = 4'b0000;
+        cin4 = 1'b0;
+        #20;
+        cin4 = 1'b1;
+        #20;
+
+        if (errors == 0)
+            $display("PASS: 8 full-adder and 512 ripple-carry cases passed.");
+        else
+            $display("FAIL: %0d mismatches found.", errors);
+
+        $finish;
+    end
+endmodule
