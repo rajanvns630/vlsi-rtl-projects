@@ -1,0 +1,147 @@
+`timescale 1ns/1ps
+
+module tb_alu_4bit;
+
+    reg [3:0] A, B, opcode;
+    wire [3:0] Y;
+    wire Z, C, V;
+
+    reg [3:0] exp_Y;
+    reg exp_Z, exp_C, exp_V;
+
+    integer i, j, k;
+    integer total, mismatches;
+    integer result, signed_result;
+    integer signed_A, signed_B;
+
+    alu_4bit DUT (
+        .A(A),
+        .B(B),
+        .opcode(opcode),
+        .Y(Y),
+        .Z(Z),
+        .C(C),
+        .V(V)
+    );
+
+    // Reference Model
+    task reference_model;
+    begin
+        exp_Y = 0;
+        exp_C = 0;
+        exp_V = 0;
+
+        signed_A = $signed(A);
+        signed_B = $signed(B);
+
+        case (opcode)
+
+            4'b0000: begin
+                result = int'(A) + int'(B);
+                signed_result = signed_A + signed_B;
+
+                exp_Y = result;
+                exp_C = (result > 15);
+                exp_V = (signed_result > 7 ||
+                         signed_result < -8);
+            end
+
+            4'b0001: begin
+                result = int'(A) - int'(B);
+                signed_result = signed_A - signed_B;
+
+                exp_Y = result;
+                exp_C = (A >= B);
+                exp_V = (signed_result > 7 ||
+                         signed_result < -8);
+            end
+
+            4'b0010: exp_Y = A & B;
+
+            4'b0011: exp_Y = A | B;
+
+            4'b0100: exp_Y = A ^ B;
+
+            4'b0101: begin
+                exp_Y = A * 2;
+                exp_C = (A >= 8);
+            end
+
+            4'b0110: begin
+                exp_Y = A / 2;
+                exp_C = (A % 2);
+            end
+
+            default: exp_Y = 0;
+
+        endcase
+
+        exp_Z = (exp_Y == 0);
+    end
+    endtask
+
+    initial begin
+
+       $dumpfile("dump.vcd");
+       $dumpvars(0, tb_alu_4bit);
+      
+      total = 0;
+        mismatches = 0;
+
+        // Exhaustive Testing
+        for (k = 0; k < 16; k = k + 1) begin
+            for (i = 0; i < 16; i = i + 1) begin
+                for (j = 0; j < 16; j = j + 1) begin
+
+                    A = i;
+                    B = j;
+                    opcode = k;
+
+                    #1;
+
+                    reference_model;
+                    total = total + 1;
+
+                    if ({Y,Z,C,V} !==
+                        {exp_Y,exp_Z,exp_C,exp_V}) begin
+
+                        mismatches = mismatches + 1;
+
+                        $display(
+                            "MISMATCH: A=%d B=%d Opcode=%b",
+                            A, B, opcode
+                        );
+
+                        $display(
+                            "Actual: Y=%b Z=%b C=%b V=%b",
+                            Y, Z, C, V
+                        );
+
+                        $display(
+                            "Expected: Y=%b Z=%b C=%b V=%b",
+                            exp_Y, exp_Z, exp_C, exp_V
+                        );
+
+                    end
+                end
+            end
+        end
+
+        $display("----------------------------");
+        $display("Total Test Cases : %0d", total);
+        $display("Passed Cases     : %0d",
+                 total - mismatches);
+        $display("Mismatches       : %0d", mismatches);
+
+        if (mismatches == 0)
+            $display("RESULT           : PASS");
+        else
+            $display("RESULT           : FAIL");
+
+        $display("----------------------------");
+
+        $finish;
+
+    end
+
+endmodule
