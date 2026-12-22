@@ -24,7 +24,7 @@ The focus is on:
 | [Week 02](Week-02/README.md) | 4-bit ALU Design | Arithmetic and logical operations |
 | [Week 03](Week-03/README.md) | Exhaustive ALU Verification | Reference model and self-checking testbench |
 
-## Synthesis Results
+## Original Week 02 Synthesis
 
 The 4-bit ALU synthesis artifacts are available in the `yosys_output` directory.
 
@@ -80,6 +80,52 @@ vlsi-rtl-projects/
 └── README.md
 ```
 
+
+## Week 04 - ALU Logic Synthesis
+
+The updated 4-bit ALU from Week 03 was successfully synthesized using Yosys.
+
+### Synthesis Results
+
+| Parameter | Result |
+|---|---:|
+| Yosys Version | 0.52 |
+| Top Module | alu_4bit |
+| Total Logic Cells | 139 |
+| Total Wires | 139 |
+| Wire Bits | 151 |
+| Port Bits | 19 |
+| Problems Detected | 0 |
+| Synthesis Status | PASS |
+
+### Gate-Level Schematic
+
+![Synthesized ALU](yosys_output/week03_alu_schematic.png)
+
+### Synthesis Deliverables
+
+- [Synthesis Report](yosys_output/week03_synthesis_report.txt)
+- [Synthesized Verilog Netlist](yosys_output/week03_alu_synth.v)
+- [Schematic Image](yosys_output/week03_alu_schematic.png)
+- [Graphviz Source](yosys_output/week03_alu_schematic.dot)
+
+### How to Run
+
+From a fresh GitHub clone, execute:
+
+```bash
+yosys -p "read_verilog -sv Week-03/design.sv; synth -top alu_4bit; stat"
+```
+
+### Learning Outcomes
+
+- RTL to gate-level synthesis
+- Logic optimization using Yosys
+- Cell count and synthesis report analysis
+- Gate-level netlist generation
+- Schematic visualization using Graphviz
+
+
 ## Author
 
 **Rajan Sharma**
@@ -92,9 +138,3 @@ GitHub: [@rajanvns630](https://github.com/rajanvns630)
 ---
 
 *Learning, designing, verifying and improving one step at a time.*
-EOFls -lh README.md
-head -40 README.md
-git status
-git add README.md
-git commit -m "Add professional repository overview"
-git push origin main
